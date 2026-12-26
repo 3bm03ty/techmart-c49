@@ -2,6 +2,7 @@ import { CartProduct } from "@/interfaces/CartResponse";
 import { ShippingAddress } from "@/interfaces/ShippingAddress";
 import { jwtDecode } from "jwt-decode";
 import { getServerSession } from "next-auth";
+import { headers } from "next/headers";
 import { authOptions } from "@/lib/auth";
 
 
@@ -47,7 +48,13 @@ class OrdersService {
     async createOrder(cartId: string, shippingAddress: ShippingAddress): Promise<CreateOrderResponse> {
         const session = await getServerSession(authOptions)
 
-        const response = await fetch(this.#baseuRL + "/api/v1/orders/checkout-session/" + cartId + "?url=http://localhost:3000", {
+        // Send the shopper back to whichever site they checked out from
+        const requestHeaders = await headers()
+        const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host")
+        const protocol = requestHeaders.get("x-forwarded-proto") ?? "http"
+        const returnUrl = encodeURIComponent(`${protocol}://${host}`)
+
+        const response = await fetch(this.#baseuRL + "/api/v1/orders/checkout-session/" + cartId + "?url=" + returnUrl, {
             method: "post",
             body: JSON.stringify({
                 shippingAddress
