@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        hostname: 'ecommerce.routemisr.com',
+        pathname: '/Route-Academy-products/*'
+      }
+    ]
+  }
 };
 
 export default nextConfig;
